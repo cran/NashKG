@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+%\VignetteIndexEntry{Searching finite games with NashKG}
+%\VignetteEngine{utils::Sweave}
+\usepackage[margin=28mm]{geometry}
+% Use the standard verbatim environments for the Sweave chunks.
+% \usepackage{Sweave}
+\usepackage{graphicx,verbatim}
+\newenvironment{Schunk}{\par}{\par}
+\newenvironment{Sinput}{\small\verbatim}{\endverbatim}
+\newenvironment{Soutput}{\small\verbatim}{\endverbatim}
+\title{Searching finite games with NashKG}
+\author{Hengliang Wang}
+\date{}
+\begin{document}
+\maketitle
+\section*{Fixed-budget knowledge gradient}
+
+The manuscript uses \texttt{solve\_nash\_kg()} for deterministic two-player
+games. A call returns both utilities, and the total budget includes the
+initial design.
+
+<<single_fidelity>>=
+library(NashKG)
+actions <- list(east = (0:4) / 4, west = (0:4) / 4)
+payoff <- function(x) {
+  c(east = -(x$east - 0.35 - 0.2 * x$west)^2,
+    west = -(x$west - 0.7 + 0.2 * x$east)^2)
+}
+fit <- solve_nash_kg(actions, payoff, budget = 9,
+                     initial = c(1, 5, 13, 21, 25))
+fit$profile
+fit$history
+@
+
+The recommendation minimizes the estimated posterior expected gap.
+A verified gap requires observations at that profile and all its unilateral
+deviations. If a verified equilibrium is found, the default stops early.
+Use \texttt{acquisition = "pe"} for equilibrium-probability sampling with
+the same payoff model and recommendation.
+
+\section*{General solver with two evaluators}
+
+The general solver also supports finite games with multiple evaluators or
+noisy simulation. In this example the evaluators are deterministic and the
+detailed evaluation costs four times the coarse evaluation.
+
+<<fit>>=
+library(NashKG)
+actions <- list(east = (0:5) / 5, west = (0:5) / 5)
+low <- function(x) {
+  c(east = sin(5 * x$east + 0.8 * x$west) + 0.2 * x$west,
+    west = cos(5 * x$west - 0.8 * x$east) + 0.2 * x$east)
+}
+high <- function(x) {
+  low(x) + c(0.15 * sin(8 * x$east + 2 * x$west),
+             0.15 * cos(7 * x$west + 2 * x$east))
+}
+solution <- solve_rna_game(actions, high, 32, low = low,
+                           cost = c(high = 4, low = 1), low_budget = 4)
+summary(solution)$calls
+solution$model_weights
+@
+
+The expected gap and the equilibrium probability use the working posterior.
+Exact verification uses noiseless detailed observations. The printed lower and
+upper bounds apply to the smallest grid gap. Finite equal bounds certify the
+minimum. A positive lower bound rules out a pure equilibrium on the grid.
+
+<<history,fig=TRUE,echo=TRUE,width=5.4,height=3.3>>=
+plot(solution)
+@
+
+Use \texttt{initial\_data = solution\$data} to continue a run on the same grid.
+The new budget covers new evaluations. For a high-fidelity-only run, omit the
+coarse function and supply \texttt{cost = c(high = 4)}.
+
+\end{document}

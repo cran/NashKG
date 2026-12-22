@@ -1,0 +1,24 @@
+Package: NashKG
+Title: Knowledge Gradient for Finite Nash Equilibrium Search
+Version: 0.11.0
+Authors@R: person("Hengliang", "Wang", role = c("aut", "cre"),
+                  email = "wanghl66@njust.edu.cn")
+Description: Recommends pure Nash equilibria or small-gap profiles in
+    finite games with expensive payoff evaluations. For deterministic
+    two-player games, fits Gaussian process payoff models and uses active
+    unilateral deviations to approximate the knowledge gradient of Frazier,
+    Powell and Dayanik (2009) <doi:10.1287/ijoc.1080.0314>. Also provides
+    equilibrium-probability acquisition following Picheny, Binois and Habbal
+    (2019) <doi:10.1007/s10898-018-0688-0>, exact Nash gaps for complete
+    payoff tables, and a separate solver for games with noisy or
+    multiple-fidelity simulators.
+License: GPL-3
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: graphics, stats, utils
+NeedsCompilation: no
+Packaged: 2026-11-27 08:41:18 UTC; 27226
+Author: Hengliang Wang [aut, cre]
+Maintainer: Hengliang Wang <wanghl66@njust.edu.cn>
+Repository: CRAN
+Date/Publication: 2026-12-22 13:20:02 UTC

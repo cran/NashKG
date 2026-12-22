@@ -1,0 +1,8 @@
+export(solve_rna_game)
+export(solve_nash_kg)
+export(nash_gap)
+S3method(print,rna_game_solution)
+S3method(summary,rna_game_solution)
+S3method(plot,rna_game_solution)
+importFrom(stats,sd,rnorm,setNames)
+importFrom(utils,head)
